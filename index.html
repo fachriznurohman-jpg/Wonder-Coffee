@@ -1,0 +1,780 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Wonder Coffee</title>
+
+    <!-- Bootstrap 5 CDN (Latest Stable) -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <style>
+      body {
+        min-height: 100vh;
+        background: linear-gradient(
+          135deg,
+          #3e2723,
+          /* Dark Coffee */ #a1887f /* Latte Cream */
+        );
+        color: white;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+
+      .hero {
+        min-height: 100vh;
+        background-image: url("img/Kopibg.jpg"); /* ganti dengan path gambar kamu */
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+        position: relative;
+      }
+
+      /* overlay gelap biar text kebaca */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+      }
+
+      .hero .container {
+        position: relative;
+        z-index: 2;
+      }
+
+      .hero h2 {
+        color: #fff;
+      }
+
+      .hero p {
+        color: #f1f1f1;
+        max-width: 500px;
+      }
+
+      .sidebar {
+        width: 250px;
+        min-height: 100vh;
+        background: #1b1b1b; /* dark coffee */
+        position: sticky;
+        top: 0;
+      }
+
+      .sidebar .nav-link {
+        border-radius: 8px;
+        padding: 10px 12px;
+        transition: 0.3s;
+      }
+
+      .sidebar .nav-link:hover {
+        background: #3e2723; /* espresso hover */
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      #tentang img {
+        max-height: 350px;
+        object-fit: cover;
+      }
+
+      .menu-dark {
+        background: #4b2e2b; /* coklat kopi gelap tapi tidak terlalu hitam */
+        color: #fff;
+      }
+
+      .menu-dark .card {
+        background: #5a3a36; /* coklat sedikit lebih terang */
+        color: #fff;
+        border: none;
+      }
+
+      .menu-dark .card h5,
+      .menu-dark .card p {
+        color: #fff;
+      }
+
+      .logo-wonder {
+        color: #ffffff;
+      }
+
+      .logo-coffee {
+        color: #c49a6c; /* coklat kopi elegan */
+      }
+
+      .purchase-box {
+        position: fixed;
+        bottom: 0;
+        right: -400px;
+        width: 350px;
+        height: 100%;
+        background: #3b2a1f;
+        color: white;
+        padding: 20px;
+        transition: 0.3s;
+        overflow-y: auto;
+        z-index: 999;
+      }
+
+      .purchase-box.active {
+        right: 0;
+      }
+
+      .purchase-box input,
+      .purchase-box select {
+        width: 100%;
+        margin: 10px 0;
+        padding: 8px;
+        border: none;
+        border-radius: 5px;
+      }
+
+      .cart-sidebar{
+  position:fixed;
+  top:0;
+  right:-350px;
+  width:350px;
+  height:100%;
+  background:#2f1b12;
+  color:white;
+  padding:20px;
+  transition:0.3s;
+  overflow-y:auto;
+  z-index:9999;
+}
+
+.cart-sidebar.active{
+  right:0;
+}
+
+.cart-sidebar ul{
+  list-style:none;
+  padding:0;
+}
+
+.cart-sidebar li{
+  background:#3d2317;
+  margin-bottom:10px;
+  padding:10px;
+  border-radius:8px;
+}
+
+    </style>
+
+    <!-- Feather Icons CDN -->
+    <script src="https://unpkg.com/feather-icons"></script>
+  </head>
+  <body>
+    <header class="top-navbar">
+      <div class="container d-flex align-items-center justify-content-between">
+        <li>
+  <a href="login.html" target="_blank">
+    <i data-feather="log-in"></i> Login
+  </a>
+</li>
+
+        <!-- LOGO KIRI -->
+        <div class="logo fw-bold fs-4">
+          <span class="logo-wonder">Wonder</span>
+          <span class="logo-coffee">Coffee</span>
+        </div>
+
+        <!-- MENU TENGAH -->
+        <ul class="nav fw-semibold">
+          <li class="nav-item">
+            <a class="nav-link text-white" href="#beranda">Beranda</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-white" href="#tentang">Tentang Kami</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-white" href="#menu">Menu</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link text-white" href="#kontak">Kontak</a>
+          </li>
+        </ul>
+
+        <!-- CART KANAN -->
+        <div>
+<button class="btn btn-outline-light position-relative"
+        data-bs-toggle="modal"
+        data-bs-target="#cartModal">
+
+  <i data-feather="shopping-cart"></i>
+
+  <span id="cart-count"
+        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+    0
+  </span>
+
+</button>
+
+        </div>
+      </div>
+    </header>
+
+    <section id="beranda" class="hero d-flex align-items-center">
+      <div class="container position-relative">
+        <div class="row">
+          <div class="col-lg-6">
+            <h2 class="display-4 fw-bold">Selamat Datang di Wonder Coffee</h2>
+
+            <p class="lead">
+              Tempat terbaik menikmati kopi berkualitas dengan suasana nyaman
+              dan rasa yang tak terlupakan.
+            </p>
+
+            <!-- TOMBOL ORDER -->
+            <a href="#menu" class="btn btn-warning btn-lg mt-3">
+              Order Sekarang
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tentang -->
+    <section id="tentang" class="py-5">
+      <div class="container">
+        <div class="row align-items-center">
+          <!-- Gambar Kiri -->
+          <div class="col-lg-5 mb-4 mb-lg-0">
+            <img
+              src="img/about.jpg"
+              alt="Tentang Wonder Coffee"
+              class="img-fluid rounded shadow"
+            />
+          </div>
+
+          <!-- Teks Kanan -->
+          <div class="col-lg-7">
+            <h2 class="fw-bold mb-3">Tentang Wonder Coffee</h2>
+            <p class="lead">
+              Wonder Coffee adalah tempat berkumpulnya para pecinta kopi yang
+              mengutamakan kualitas rasa, kenyamanan suasana, dan pengalaman
+              minum kopi yang berkesan.
+            </p>
+            <p>
+              Kami menyajikan biji kopi pilihan dengan teknik penyeduhan terbaik
+              untuk menghadirkan cita rasa autentik di setiap cangkir. Dengan
+              konsep modern dan hangat, Wonder Coffee menjadi tempat yang cocok
+              untuk bersantai, bekerja, maupun berbincang bersama teman.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="menu" class="py-5 menu-dark">
+      <div class="container">
+        <h2 class="fw-bold mb-4 text-center">Menu Wonder Coffee</h2>
+
+        <div class="row" id="menu-list">
+          <!-- Coffee Latte -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/Latte.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Coffee Latte</h5>
+                <p>Rp 25.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Cappuccino -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/cappuccino.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Cappuccino</h5>
+                <p>Rp 23.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Mocha -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/mocha.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Mocha</h5>
+                <p>Rp 28.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Espresso -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/espresso.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Espresso</h5>
+                <p>Rp 18.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Cold Brew -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/cold brew.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Cold Brew</h5>
+                <p>Rp 27.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Nasi Goreng -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/nasgor.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Nasi Goreng</h5>
+                <p>Rp 30.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Kentang Goreng -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/kengor.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Kentang Goreng</h5>
+                <p>Rp 18.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Brownies -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/bronis.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Brownies</h5>
+                <p>Rp 20.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Roti Bakar -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/rotkar.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Roti Bakar</h5>
+                <p>Rp 15.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+
+          <!-- Mie -->
+          <div class="col-md-4 mb-4">
+            <div class="card h-100">
+              <img src="img/menu/mie.jpg" class="card-img-top" />
+              <div class="card-body">
+                <h5>Mie</h5>
+                <p>Rp 22.000</p>
+<button class="btn btn-warning"
+        onclick="addToCart('Coffee Latte', 28000)">
+  Tambah ke Cart
+</button>
+
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CART -->
+        <div class="mt-5">
+          <h3>Keranjang</h3>
+          <ul id="cart-list" class="list-group mb-3"></ul>
+          <h5>Total: Rp <span id="total">0</span></h5>
+        </div>
+      </div>
+    </section>
+    <!-- PURCHASE / CHECKOUT -->
+    <div id="purchase-section" class="purchase-box">
+      <h3>Checkout Pesanan</h3>
+
+      <div id="purchase-items"></div>
+
+      <h4>Total: Rp <span id="purchase-total">0</span></h4>
+
+      <form onsubmit="submitOrder(event)">
+        <input type="text" placeholder="Nama Anda" required />
+        <input type="text" placeholder="Alamat Pengiriman" required />
+
+        <select required>
+          <option value="">Pilih Metode Pembayaran</option>
+          <option>Cash</option>
+          <option>Transfer Bank</option>
+          <option>E-Wallet</option>
+        </select>
+
+        <button type="submit" class="btn btn-success w-100">
+          Konfirmasi Order
+        </button>
+      </form>
+    </div>
+
+    <section id="kontak" class="py-5">
+      <div class="container">
+        <h2 class="fw-bold mb-4 text-center">Kontak Kami</h2>
+
+        <div class="list-group">
+          <!-- WhatsApp -->
+          <a
+            href="https://wa.me/6287824306528"
+            target="_blank"
+            class="list-group-item list-group-item-action d-flex align-items-center gap-3"
+          >
+            <i data-feather="message-circle"></i>
+            <span>WhatsApp: 087823405678</span>
+          </a>
+
+          <!-- Instagram -->
+          <a
+            href="https://instagram.com/wondercoffee.id"
+            target="_blank"
+            class="list-group-item list-group-item-action d-flex align-items-center gap-3"
+          >
+            <i data-feather="instagram"></i>
+            <span>Instagram: @wondercoffee.id</span>
+          </a>
+
+          <!-- Email -->
+          <a
+            href="mailto:mfn@gmail.com"
+            class="list-group-item list-group-item-action d-flex align-items-center gap-3"
+          >
+            <i data-feather="mail"></i>
+            <span>Email: mfn@gmail.com</span>
+          </a>
+
+          <!-- Alamat -->
+          <div class="list-group-item d-flex align-items-center gap-3">
+            <i data-feather="map-pin"></i>
+            <span>Alamat: Desa Cipari</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2026 Wonder Coffee</p>
+    </footer>
+
+    <!-- Aktifkan Feather Icons -->
+    <script>
+      feather.replace();
+    </script>
+    <script>
+<script>
+
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  updateCart();
+}
+
+function updateCart() {
+  document.getElementById("cart-count").innerText = cart.length;
+}
+
+function togglePurchase() {
+  document.getElementById("purchase-section").classList.toggle("active");
+  renderPurchase();
+}
+
+function renderPurchase() {
+  let container = document.getElementById("purchase-items");
+  let total = 0;
+  container.innerHTML = "";
+
+  cart.forEach(item => {
+    total += item.price;
+    container.innerHTML += `<p>${item.name} - Rp ${item.price}</p>`;
+  });
+
+  document.getElementById("purchase-total").innerText = total;
+}
+
+function submitOrder(e) {
+  e.preventDefault();
+  alert("Pesanan berhasil dibuat ☕");
+  cart = [];
+  updateCart();
+  togglePurchase();
+}
+
+</script>
+
+    </script>
+
+    <div
+      id="cart-panel"
+      class="position-fixed top-0 end-0 bg-white shadow p-4"
+      style="
+        width: 300px;
+        height: 100vh;
+        display: none;
+        z-index: 999;
+        overflow: auto;
+      "
+    >
+      <h4>Keranjang</h4>
+      <ul id="cart-list" class="list-group mb-3"></ul>
+      <h5>Total: Rp <span id="total"></span></h5>
+
+      <button class="btn btn-secondary mt-3 w-100" onclick="toggleCart()">
+        Tutup
+      </button>
+    </div>
+    <!-- Modal Cart -->
+<div class="modal fade" id="cartModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content bg-dark text-light">
+      
+      <div class="modal-header">
+        <h5 class="modal-title">Keranjang Belanja</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body">
+        <ul id="cart-items" class="list-group mb-3"></ul>
+        <h5>Total: Rp <span id="cart-total">0</span></h5>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-success" onclick="purchase()">Purchase</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+<script>
+let cart = [];
+
+function addToCart(name, price) {
+  cart.push({ name, price });
+  updateCart();
+}
+
+function updateCart() {
+  const cartList = document.getElementById("cart-items");
+  const cartTotal = document.getElementById("cart-total");
+  const cartCount = document.getElementById("cart-count");
+
+  cartList.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.price;
+
+    const li = document.createElement("li");
+    li.className = "list-group-item bg-dark text-light";
+    li.textContent = `${item.name} - Rp ${item.price}`;
+    cartList.appendChild(li);
+  });
+
+  cartTotal.textContent = total;
+  cartCount.textContent = cart.length;
+}
+
+function purchase() {
+if(!currentUser){
+alert("Login dulu ya ☕");
+return;
+}
+
+
+  alert("Pesanan berhasil dibeli! ☕ Terima kasih sudah order di Wonder Coffee");
+
+  cart = [];
+  updateCart();
+
+  const modal = bootstrap.Modal.getInstance(document.getElementById('cartModal'));
+  modal.hide();
+}
+</script>
+<div id="cartSidebar" class="cart-sidebar">
+
+  <h4>Keranjang Wonder Coffee ☕</h4>
+
+  <ul id="cart-items"></ul>
+
+  <h5>Total: Rp <span id="cart-total">0</span></h5>
+
+  <hr>
+
+  <input type="text" id="buyerName" class="form-control mb-2" placeholder="Nama Pemesan">
+  <input type="text" id="buyerAddress" class="form-control mb-2" placeholder="Alamat">
+
+  <button class="btn btn-success w-100" onclick="purchase()">
+    Purchase
+  </button>
+
+</div>
+<script>
+
+let currentUser = localStorage.getItem("user");
+
+
+function toggleCart(){
+  document.getElementById("cartSidebar").classList.toggle("active");
+}
+
+function addToCart(name, price){
+
+  const existing = cart.find(item => item.name === name);
+
+  if(existing){
+    existing.qty += 1;
+  }else{
+    cart.push({name, price, qty:1});
+  }
+
+  saveCart();
+  updateCart();
+}
+
+function removeItem(index){
+  cart.splice(index,1);
+  saveCart();
+  updateCart();
+}
+
+function changeQty(index, delta){
+  cart[index].qty += delta;
+
+  if(cart[index].qty <= 0){
+    cart.splice(index,1);
+  }
+
+  saveCart();
+  updateCart();
+}
+
+function updateCart(){
+
+  const list = document.getElementById("cart-items");
+  const totalEl = document.getElementById("cart-total");
+  const countEl = document.getElementById("cart-count");
+
+  list.innerHTML="";
+  let total=0;
+  let count=0;
+
+  cart.forEach((item,index)=>{
+
+    total += item.price * item.qty;
+    count += item.qty;
+
+    const li=document.createElement("li");
+
+    li.innerHTML=`
+      <b>${item.name}</b><br>
+      Rp ${item.price} x ${item.qty}<br>
+      <button onclick="changeQty(${index},1)">+</button>
+      <button onclick="changeQty(${index},-1)">-</button>
+      <button onclick="removeItem(${index})">hapus</button>
+    `;
+
+    list.appendChild(li);
+
+  });
+
+  totalEl.textContent=total;
+  countEl.textContent=count;
+}
+
+function saveCart(){
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function purchase(){
+
+  const name=document.getElementById("buyerName").value;
+  const address=document.getElementById("buyerAddress").value;
+
+  if(cart.length===0){
+    alert("Cart kosong!");
+    return;
+  }
+
+  if(!name || !address){
+    alert("Isi nama & alamat dulu!");
+    return;
+  }
+
+  alert(`Terima kasih ${name}! Pesanan sedang diproses ☕`);
+
+  cart=[];
+  saveCart();
+  updateCart();
+  toggleCart();
+}
+
+updateCart();
+
+</script>
+
+  </body>
+</html>
